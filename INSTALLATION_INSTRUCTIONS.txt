@@ -1,0 +1,138 @@
+QSys Local - Installation and Activation Instructions
+=====================================================
+
+1) Purpose
+----------
+This guide covers:
+- Fresh installation
+- First-time branch activation
+- License renewal
+- Requirements and dependencies
+
+
+2) Runtime Requirements (Branch PC)
+-----------------------------------
+- Windows 10/11 (x64)
+- QSys Local installer package (built from this repo)
+- Local write access to:
+  C:\ProgramData\QSysLocal\
+- Network not required for normal queue operation (offline-capable)
+
+Notes:
+- The app stores data in:
+  C:\ProgramData\QSysLocal\data\qsys.db
+- Activation public key must be available on branch PC:
+  C:\ProgramData\QSysLocal\activation\public_key.pem
+  OR
+  C:\ProgramData\QSysLocal\activation\public_key.json
+
+
+3) Build/Packaging Dependencies (Build Machine)
+-----------------------------------------------
+- Node.js + npm (for app build)
+- .NET SDK 8.x (for standalone activation utility EXE builds)
+- Electron/electron-builder dependencies from package.json
+
+Key build commands:
+- npm install
+- npm run dist
+- npm run activation:build-gui
+- npm run activation:build-exe
+
+
+4) Security Requirements
+------------------------
+- Keep private_key.pem provider-only (never deploy to branch PC).
+- Deploy only matching public key (PEM or JWK JSON) to branch PC.
+- Branch code values DEV and UNASSIGNED are reserved and rejected.
+
+
+5) Fresh Installation Flow
+--------------------------
+1. Install QSys Local on branch PC.
+2. Launch app.
+3. Verify launcher shows:
+   Branch Code: NOT ACTIVATED
+4. Open provider setup page on branch PC:
+   http://127.0.0.1:3000/provider-setup
+5. Copy Install ID from provider setup.
+6. On provider machine, issue token using activation tool:
+   - Activation-Tool.bat (GUI recommended)
+   - Fill Install ID, real Branch Code, License ID, validity days
+   - Click Issue Token
+7. On branch PC, ensure public key exists in:
+   C:\ProgramData\QSysLocal\activation\
+8. Apply token:
+   - Via provider setup page, or
+   - Via activation tool "Authorize Branch Installation"
+9. Confirm activation success and open Admin.
+
+
+6) Activation Tool Options
+--------------------------
+Preferred GUI:
+- tools\activation\dist\gui_new2\QSysActivationTool.Gui.exe
+Fallback console EXE:
+- tools\activation\dist\standalone\QSysActivationTool.exe
+Entry launcher:
+- Activation-Tool.bat
+
+Tool capabilities:
+- Generate keypair
+- Issue activation token
+- Authorize branch installation
+
+
+7) License Renewal Flow
+-----------------------
+Current implementation enforces license expiry.
+
+When near expiry:
+1. Issue new signed token for same Install ID and same branch code.
+2. Apply token again via provider setup or activation tool.
+3. System renews license and returns/keeps status ACTIVATED.
+
+Endpoints:
+- Initial activation: /api/provider/activate
+- Renewal: /api/provider/renew
+
+The tools/pages auto-fallback to renewal when activation returns conflict.
+
+
+8) Warning Thresholds
+---------------------
+UI warnings appear when:
+- <= 30 days remaining: warning
+- <= 7 days remaining: urgent warning
+- expired: red/expired warning and app lock
+
+Displayed in:
+- Launcher
+- Admin UI
+
+
+9) Troubleshooting
+------------------
+A) Stuck on splash "Initializing local server and loading launcher"
+- Ensure only one QSys instance is running.
+- Check port availability:
+  netstat -ano | findstr :3000
+- Check DB permissions:
+  C:\ProgramData\QSysLocal\data must be writable.
+
+B) "attempt to write a readonly database"
+- Fix ACL on ProgramData data folder/files.
+- Stop all QSys/electron processes, then relaunch.
+
+C) Provider setup says "Public Key Missing"
+- Copy matching public key (from same keypair used to sign token) to:
+  C:\ProgramData\QSysLocal\activation\public_key.pem
+  OR public_key.json
+- Restart app and retry.
+
+
+10) Operational Recommendations
+-------------------------------
+- Keep a secure backup of provider private keys.
+- Use unique License IDs per issuance (audit traceability).
+- Do not manually change branch code after activation unless strictly controlled.

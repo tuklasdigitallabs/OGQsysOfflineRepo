@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Queue Number</title>
+
+  <style>
+    :root{
+      /* spacing token */
+      --sp: 12px;
+
+      /* brand palette */
+      --brand:#590e0e;
+      --primary:#e49424;
+      --secondary:#ec9c34;
+      --priority:#22c55e;
+
+      /* dark UI */
+      --bg:#1a0f0f;
+      --card:#2b1414;
+      --panel:#3b1c1c;
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.70);
+      --line:rgba(255,255,255,.10);
+
+      --radius:18px;
+      --shadow:0 25px 60px rgba(0,0,0,.45);
+    }
+
+    *{ box-sizing:border-box }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% -20%, rgba(228,148,36,.14), transparent 60%),
+        radial-gradient(900px 650px at 110% 10%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #1a0f0f 0%, #2b1414 100%);
+    }
+
+    .container{
+      max-width:520px;
+      margin:0 auto;
+      padding: calc(var(--sp) * 2);
+    }
+
+    .ticket-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding: calc(var(--sp) * 2.2);
+      box-shadow:var(--shadow);
+      text-align:center;
+      overflow:hidden;
+    }
+
+    .topStripe{
+      height: 8px;
+      margin: calc(var(--sp) * -2.2) calc(var(--sp) * -2.2) calc(var(--sp) * 1.3);
+      background: linear-gradient(90deg, var(--brand), #3b1c1c, var(--primary));
+    }
+
+    .check{
+      width:42px;height:42px;border-radius:999px;
+      margin:0 auto calc(var(--sp) * 0.8);
+      border:2px solid var(--primary);
+      color:var(--primary);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+    }
+
+    .title{
+      margin: calc(var(--sp) * 0.4) 0 calc(var(--sp) * 1.2);
+      font-size:32px;
+      letter-spacing:.2px;
+      font-weight:950;
+      color: var(--primary);
+    }
+
+    .ticket-box{
+      background: linear-gradient(180deg, #3b1c1c, #2b1414);
+      border:2px solid var(--primary);
+      border-radius:18px;
+      padding: calc(var(--sp) * 2.2) calc(var(--sp) * 1.3);
+      margin: calc(var(--sp) * 1.2) 0 calc(var(--sp) * 1.2);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    .ticket-code{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      line-height:1;
+    }
+
+    .ticket-code .code{
+      font-size:44px;
+      font-weight:900;
+      letter-spacing:0.08em;
+      color:var(--primary);
+      margin-bottom: calc(var(--sp) * 0.5);
+    }
+
+    .ticket-code .num{
+      font-size:96px;
+      font-weight:950;
+      letter-spacing:0.02em;
+      color:var(--primary);
+      line-height:0.95;
+    }
+
+    .for{
+      margin: calc(var(--sp) * 1.2) 0 calc(var(--sp) * 0.8);
+      font-size:16px;
+      color: rgba(255,255,255,.92);
+    }
+
+    .ticket-meta{
+      margin-top: calc(var(--sp) * 0.6);
+      font-size:13px;
+      color: rgba(255,255,255,.86);
+    }
+    .ticket-meta p{ margin: calc(var(--sp) * 0.25) 0 }
+
+    .ticket-group-tag{
+      display:inline-block;
+      margin-top: calc(var(--sp) * 0.7);
+      padding: 6px 14px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      background:#3b1c1c;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    .ticket-group-tag.priority{
+      background:var(--priority);
+      color:#081c0e;
+      border:none;
+    }
+
+    .status-banner,
+    .live-card{
+      margin-top: calc(var(--sp) * 1.1);
+      padding: calc(var(--sp) * 1.1);
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      text-align: left;
+    }
+
+    .status-banner{
+      display:none;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status-banner.warn{
+      display:block;
+      background: rgba(245, 158, 11, .14);
+      border-color: rgba(245, 158, 11, .35);
+      color: #fde68a;
+    }
+
+    .status-banner.alert{
+      display:block;
+      background: rgba(34, 197, 94, .14);
+      border-color: rgba(34, 197, 94, .35);
+      color: #bbf7d0;
+    }
+
+    .live-card h2{
+      margin: 0 0 calc(var(--sp) * 0.8);
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .live-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--sp) * 0.8);
+    }
+
+    .stat{
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: calc(var(--sp) * 0.85);
+    }
+
+    .stat-label{
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value{
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .stat-value.small{
+      font-size: 18px;
+    }
+
+    .live-note{
+      margin-top: calc(var(--sp) * 0.9);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .alert-tools{
+      margin-top: calc(var(--sp) * 0.9);
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      align-items:center;
+    }
+
+    .alert-btn{
+      appearance:none;
+      border:none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      color:#140909;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      cursor:pointer;
+    }
+
+    .alert-btn.secondary{
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .alert-capabilities{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .live-pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      margin-top: calc(var(--sp) * 0.8);
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(34,197,94,.12);
+      color:#bbf7d0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .live-pill.offline{
+      background: rgba(239,68,68,.12);
+      color: #fecaca;
+    }
+
+    @media (max-width: 420px){
+      .live-grid{ grid-template-columns: 1fr; }
+    }
+
+    .btn{
+      display:block;
+      margin: calc(var(--sp) * 1.5) 0 calc(var(--sp) * 0.8);
+      padding: calc(var(--sp) * 1.1) calc(var(--sp) * 1.2);
+      border-radius:14px;
+      border:none;
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      color:#140909;
+      text-decoration:none;
+      font-weight:900;
+    }
+
+    .note{
+      margin: calc(var(--sp) * 0.9) 0 0;
+      font-size:12.5px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .note em{ color: rgba(255,255,255,.88) }
+
+    @media (max-width: 420px){
+      .ticket-code .num{ font-size:86px; }
+      .ticket-code .code{ font-size:40px; }
+      .title{ font-size:28px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="ticket-card">
+      <div class="topStripe"></div>
+
+      <div class="check">✓</div>
+      <h1 class="title">Queue Number</h1>
+
+      <div class="ticket-box">
+        <div class="ticket-code">
+          <div class="code" id="ticketCodePrefix">—</div>
+          <div class="num" id="ticketCodeNum">—</div>
+        </div>
+      </div>
+
+      <p class="for">
+        For: <strong id="guestName">—</strong>
+      </p>
+
+      <div class="ticket-meta">
+        <p>Branch: <strong id="branchName">—</strong></p>
+        <p>Party size: <strong><span id="pax">—</span> pax</strong></p>
+        <p>
+          Group:
+          <span id="groupBadge" class="ticket-group-tag">—</span>
+        </p>
+      </div>
+
+      <div class="status-banner" id="networkBanner"></div>
+
+      <div class="live-card">
+        <h2>Live Queue Status</h2>
+        <div class="live-grid">
+          <div class="stat">
+            <div class="stat-label">Now Serving</div>
+            <div class="stat-value small" id="nowServingCode">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Your Status</div>
+            <div class="stat-value small" id="ticketStatus">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Position in Group</div>
+            <div class="stat-value" id="queuePosition">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Ahead of You</div>
+            <div class="stat-value" id="aheadCount">—</div>
+          </div>
+        </div>
+        <div class="live-pill" id="liveStatePill">Live Updates Connected</div>
+        <div class="live-note" id="queueSummaryNote">Stay connected to this branch network to keep your queue status updated.</div>
+        <div class="alert-tools">
+          <button type="button" class="alert-btn" id="btnEnableAlerts">Enable Call Alerts</button>
+          <button type="button" class="alert-btn secondary" id="btnTestAlerts">Test Alert</button>
+        </div>
+        <div class="alert-capabilities" id="alertCapabilities">Browser alerts are optional and only work if supported by your device and browser.</div>
+      </div>
+
+      <a href="#" class="btn" id="backToRegister">Thank you for registering!</a>
+
+      <p class="note">
+        When your queue number is called, please present this screen to our staff.<br>
+        <em>You may take a screenshot of your queue number or simply keep this page open while you wait.</em><br><br>
+        Please stay within the vicinity of the restaurant. If you miss your turn, you may be moved down the queue
+        or asked to re-register.
+      </p>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    var rtSocket = null;
+    var lastAlmostThere = false;
+    var lastCalledAlertKey = "";
+    var refreshTimer = null;
+    var pollTimer = null;
+    var socketConnected = false;
+    var lastStatusFetchAt = 0;
+    var STATUS_POLL_MS = 5000;
+    var alertState = {
+      enabled: false,
+      toneReady: false,
+      audioCtx: null,
+      audioEl: null,
+      audioDataUrl: "",
+      currentCode: "",
+    };
+    var ALERT_PREF_KEY = "qsys_guest_alerts_enabled";
+
+    function qs(name){
+      return new URL(window.location.href).searchParams.get(name) || "";
+    }
+
+    function setText(id, v){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = (v === undefined || v === null || v === "") ? "—" : String(v);
+    }
+
+    function setGroupBadge(group){
+      var badge = document.getElementById("groupBadge");
+      if (!badge) return;
+
+      var g = String(group || "").toUpperCase();
+      var isPriority = g.startsWith("P") && g.length === 2;
+
+      badge.className = "ticket-group-tag" + (isPriority ? " priority" : "");
+      badge.textContent = isPriority
+        ? ("GROUP " + g + " – PRIORITY")
+        : ("GROUP " + g);
+    }
+
+    function setTicketCode(code){
+      if (!code) return;
+
+      var parts = String(code).split("-");
+      setText("ticketCodePrefix", parts[0] || "—");
+      setText("ticketCodeNum", parts[1] || "—");
+    }
+
+    function setBanner(text, type){
+      var el = document.getElementById("networkBanner");
+      if (!el) return;
+      el.className = "status-banner" + (type ? (" " + type) : "");
+      el.textContent = text || "";
+      if (!text) el.style.display = "none";
+      else el.style.display = "block";
+    }
+
+    function setLivePill(mode){
+      var el = document.getElementById("liveStatePill");
+      if (!el) return;
+      if (mode === "socket") {
+        el.className = "live-pill";
+        el.textContent = "Live Updates Connected";
+        return;
+      }
+      if (mode === "polling") {
+        el.className = "live-pill";
+        el.textContent = "Live Updates via Refresh";
+        return;
+      }
+      el.className = "live-pill offline";
+      el.textContent = "Live Updates Disconnected";
+    }
+
+    function showDisconnectedBanner(){
+      setBanner("You are no longer connected to the network. Reconnect to receive live queue updates.", "warn");
+    }
+
+    function updateConnectivityUi(hasFreshStatus){
+      if (socketConnected) {
+        setLivePill("socket");
+        return;
+      }
+      if (hasFreshStatus) {
+        setLivePill("polling");
+        return;
+      }
+      setLivePill("offline");
+    }
+
+    function hasRecentStatusFetch(){
+      if (!lastStatusFetchAt) return false;
+      return (Date.now() - lastStatusFetchAt) < (STATUS_POLL_MS * 2.5);
+    }
+
+    function getNotificationSupport(){
+      return ("Notification" in window);
+    }
+
+    function getVibrationSupport(){
+      return !!(navigator && typeof navigator.vibrate === "function");
+    }
+
+    function loadAlertPreference(){
+      try {
+        alertState.enabled = localStorage.getItem(ALERT_PREF_KEY) === "1";
+      } catch {
+        alertState.enabled = false;
+      }
+    }
+
+    function saveAlertPreference(enabled){
+      alertState.enabled = !!enabled;
+      try {
+        localStorage.setItem(ALERT_PREF_KEY, enabled ? "1" : "0");
+      } catch {}
+    }
+
+    function updateAlertUi(){
+      var btn = document.getElementById("btnEnableAlerts");
+      var caps = document.getElementById("alertCapabilities");
+      if (btn) btn.textContent = alertState.enabled ? "Call Alerts Enabled" : "Enable Call Alerts";
+      if (!caps) return;
+      var parts = [];
+      parts.push(getNotificationSupport() ? `Notifications: ${Notification.permission || "default"}` : "Notifications: unsupported");
+      parts.push(getVibrationSupport() ? "Vibration: supported" : "Vibration: unsupported");
+      parts.push(alertState.toneReady ? "Sound: ready" : "Sound: tap enable first");
+      caps.textContent = parts.join(" | ");
+    }
+
+    function buildAlertToneDataUrl(){
+      try {
+        var sampleRate = 22050;
+        var durationSec = 0.64;
+        var frameCount = Math.floor(sampleRate * durationSec);
+        var buffer = new ArrayBuffer(44 + (frameCount * 2));
+        var view = new DataView(buffer);
+
+        function writeAscii(offset, text){
+          for (var i = 0; i < text.length; i += 1) {
+            view.setUint8(offset + i, text.charCodeAt(i));
+          }
+        }
+
+        writeAscii(0, "RIFF");
+        view.setUint32(4, 36 + (frameCount * 2), true);
+        writeAscii(8, "WAVE");
+        writeAscii(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeAscii(36, "data");
+        view.setUint32(40, frameCount * 2, true);
+
+        for (var s = 0; s < frameCount; s += 1) {
+          var t = s / sampleRate;
+          var env = 0;
+          if (t < 0.18) env = Math.sin((t / 0.18) * Math.PI);
+          else if (t >= 0.28 && t < 0.48) env = Math.sin(((t - 0.28) / 0.20) * Math.PI);
+          var wave = env * (Math.sin(2 * Math.PI * 880 * t) * 0.55);
+          var sample = Math.max(-1, Math.min(1, wave));
+          view.setInt16(44 + (s * 2), Math.round(sample * 32767), true);
+        }
+
+        var bytes = new Uint8Array(buffer);
+        var binary = "";
+        for (var j = 0; j < bytes.length; j += 1) {
+          binary += String.fromCharCode(bytes[j]);
+        }
+        return "data:audio/wav;base64," + btoa(binary);
+      } catch {
+        return "";
+      }
+    }
+
+    function getAlertAudioElement(){
+      if (alertState.audioEl) return alertState.audioEl;
+      try {
+        if (!alertState.audioDataUrl) {
+          alertState.audioDataUrl = buildAlertToneDataUrl();
+        }
+        if (!alertState.audioDataUrl) return null;
+        var audio = new Audio(alertState.audioDataUrl);
+        audio.preload = "auto";
+        audio.playsInline = true;
+        alertState.audioEl = audio;
+        return audio;
+      } catch {
+        return null;
+      }
+    }
+
+    async function primeHtmlAudio(){
+      try {
+        var audio = getAlertAudioElement();
+        if (!audio) return false;
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = true;
+        var p = audio.play();
+        if (p && typeof p.then === "function") {
+          await p;
+        }
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+        alertState.toneReady = true;
+        updateAlertUi();
+        return true;
+      } catch {
+        try {
+          var fallbackAudio = getAlertAudioElement();
+          if (fallbackAudio) fallbackAudio.muted = false;
+        } catch {}
+        return false;
+      }
+    }
+
+    async function ensureAlertAudioReady(){
+      var htmlReady = await primeHtmlAudio().catch(function(){ return false; });
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          alertState.toneReady = !!htmlReady;
+          updateAlertUi();
+          return !!htmlReady;
+        }
+        if (!alertState.audioCtx) alertState.audioCtx = new Ctx();
+        if (alertState.audioCtx.state === "suspended") {
+          await alertState.audioCtx.resume();
+        }
+        alertState.toneReady = !!htmlReady || alertState.audioCtx.state === "running";
+        updateAlertUi();
+        return alertState.toneReady;
+      } catch {
+        alertState.toneReady = !!htmlReady;
+        updateAlertUi();
+        return alertState.toneReady;
+      }
+    }
+
+    async function playAlertTone(){
+      var played = false;
+      try {
+        var audio = getAlertAudioElement();
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.muted = false;
+          var playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            await playPromise;
+          }
+          played = true;
+        }
+      } catch {
+        played = false;
+      }
+
+      try {
+        if (!played && alertState.audioCtx && alertState.audioCtx.state === "running") {
+          var ctx = alertState.audioCtx;
+          var now = ctx.currentTime;
+          [0, 0.28].forEach(function(offset){
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.0001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.2);
+          });
+          played = true;
+        }
+      } catch {}
+
+      alertState.toneReady = played || !!alertState.toneReady;
+      updateAlertUi();
+      return played;
+    }
+
+    function vibrateAlert(){
+      try {
+        if (getVibrationSupport()) navigator.vibrate([250, 120, 250, 120, 300]);
+      } catch {}
+    }
+
+    function showBrowserAlert(title, body){
+      try {
+        if (getNotificationSupport() && Notification.permission === "granted") {
+          new Notification(title, { body: body });
+        }
+      } catch {}
+    }
+
+    async function triggerCallAlert(status, opts){
+      opts = opts || {};
+      if (!alertState.enabled && !opts.force) return;
+      await ensureAlertAudioReady().catch(function(){});
+      await playAlertTone().catch(function(){});
+      vibrateAlert();
+      showBrowserAlert("QSys Queue Call", `${status.code || "Your ticket"} is now being called. Please proceed to the counter.`);
+    }
+
+    async function enableCallAlerts(){
+      saveAlertPreference(true);
+      await ensureAlertAudioReady().catch(function(){});
+      if (getNotificationSupport() && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch {}
+      }
+      updateAlertUi();
+      setBanner("Call alerts are enabled where supported on this device/browser.", "alert");
+    }
+
+    function notifyAlmostThere(status){
+      if (!status || !status.queue || !status.queue.almostThere || status.status !== "WAITING") {
+        lastAlmostThere = false;
+        return;
+      }
+      if (lastAlmostThere) return;
+      lastAlmostThere = true;
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("QSys Queue Update", {
+            body: "You are almost being called. Please stay near the counter.",
+          });
+        }
+      } catch {}
+    }
+
+    function renderLiveStatus(status){
+      if (!status) return;
+      var prevCode = alertState.currentCode;
+      alertState.currentCode = String(status.code || "");
+      setText("ticketStatus", status.status || "—");
+      setText("nowServingCode", status.nowServing && status.nowServing.code ? status.nowServing.code : "Waiting");
+      setText("queuePosition", status.queue && status.queue.positionInGroup != null ? status.queue.positionInGroup : (status.status === "CALLED" ? "Now" : "—"));
+      setText("aheadCount", status.queue && status.queue.aheadCount != null ? status.queue.aheadCount : "—");
+
+      var note = document.getElementById("queueSummaryNote");
+      if (note) {
+        if (status.status === "CALLED") {
+          note.textContent = "Your ticket is currently being called. Please proceed to our staff now.";
+        } else if (status.status === "SEATED") {
+          note.textContent = "Your ticket has already been seated.";
+        } else if (status.status === "SKIPPED") {
+          note.textContent = "Your ticket has been marked skipped. Please approach our staff for assistance.";
+        } else if (status.queue && status.queue.almostThere) {
+          note.textContent = "You are within the next 3 tickets to be called for your group. Please stay nearby.";
+        } else if (status.queue && status.queue.positionInGroup != null) {
+          note.textContent = "We will keep updating your current place in line while you remain connected to the branch network.";
+        } else {
+          note.textContent = "Stay connected to this branch network to keep your queue status updated.";
+        }
+      }
+
+      if (status.status === "WAITING" && status.queue && status.queue.almostThere) {
+        setBanner("You are almost to be called. Please stay near the counter.", "alert");
+      } else if (navigator.onLine === false || (!socketConnected && !hasRecentStatusFetch())) {
+        showDisconnectedBanner();
+      } else {
+        setBanner("", "");
+      }
+
+      notifyAlmostThere(status);
+      if (status.status === "CALLED") {
+        var alertKey = `${status.code || ""}:${status.status}`;
+        if (alertKey && alertKey !== lastCalledAlertKey) {
+          lastCalledAlertKey = alertKey;
+          triggerCallAlert(status).catch(function(){});
+        }
+      } else if (prevCode !== String(status.code || "")) {
+        lastCalledAlertKey = "";
+      }
+      document.title = (status.queue && status.queue.positionInGroup != null)
+        ? `#${status.queue.positionInGroup} in line • ${status.code || "Queue Ticket"}`
+        : `${status.code || "Queue Ticket"} • ${status.status || "Live Status"}`;
+    }
+
+    async function loadTicketStatus(){
+      var res = await fetch("/api/guest/ticket-status?id=" + encodeURIComponent(ticketId), { cache: "no-store" });
+      if (!res.ok) throw new Error("ticket status fetch failed");
+      var data = await res.json();
+      if (!data || !data.ok) throw new Error("bad status payload");
+      lastStatusFetchAt = Date.now();
+      renderLiveStatus(data);
+      updateConnectivityUi(true);
+      return data;
+    }
+
+    function scheduleRefresh(delay){
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(function(){
+        loadTicketStatus().catch(function(){
+          updateConnectivityUi(hasRecentStatusFetch());
+        });
+      }, delay);
+    }
+
+    function startStatusPolling(){
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function(){
+        loadTicketStatus().catch(function(){
+          if (!socketConnected && !hasRecentStatusFetch()) {
+            updateConnectivityUi(false);
+            showDisconnectedBanner();
+          }
+        });
+      }, STATUS_POLL_MS);
+    }
+
+    function initRealtime(){
+      if (typeof io !== "function") return;
+      rtSocket = io();
+      rtSocket.on("connect", function(){
+        socketConnected = true;
+        setLivePill("socket");
+        if (!(lastAlmostThere)) setBanner("", "");
+        rtSocket.emit("guest:subscribe-ticket", { ticketId: ticketId });
+        loadTicketStatus().catch(function(){});
+      });
+      rtSocket.on("disconnect", function(){
+        socketConnected = false;
+        if (hasRecentStatusFetch()) {
+          setLivePill("polling");
+          if (!lastAlmostThere) setBanner("", "");
+        } else {
+          setLivePill("offline");
+          showDisconnectedBanner();
+        }
+      });
+      rtSocket.on("state:changed", function(){
+        scheduleRefresh(150);
+      });
+      rtSocket.on("guest:ticket-status", function(data){
+        if (!data || !data.ok) return;
+        if (String(data.ticketId || "") !== String(ticketId || "")) return;
+        lastStatusFetchAt = Date.now();
+        renderLiveStatus(data);
+        setLivePill("socket");
+      });
+      rtSocket.on("heartbeat", function(){
+        socketConnected = true;
+        setLivePill("socket");
+      });
+      window.addEventListener("online", function(){
+        updateConnectivityUi(hasRecentStatusFetch());
+        loadTicketStatus().catch(function(){});
+      });
+      window.addEventListener("offline", function(){
+        socketConnected = false;
+        setLivePill("offline");
+        showDisconnectedBanner();
+      });
+    }
+
+    var ticketId = qs("id");
+    if (!ticketId) alert("Missing ticket id.");
+
+    async function boot(){
+      try{
+        var res = await fetch("/api/guest/ticket?id=" + encodeURIComponent(ticketId));
+        if (!res.ok) throw new Error("ticket fetch failed");
+
+        var data = await res.json();
+        if (!data || !data.ok || !data.ticket) throw new Error("bad payload");
+
+        var t = data.ticket;
+
+        setTicketCode(t.code);
+        setText("guestName", t.name);
+        setText("branchName", t.branchName || t.branchCode);
+        setText("pax", t.pax);
+        setGroupBadge(t.group);
+        setText("ticketStatus", t.status || "—");
+
+        var back = document.getElementById("backToRegister");
+        if (back) back.href = "/static/guest.html";
+        loadAlertPreference();
+        updateAlertUi();
+        document.getElementById("btnEnableAlerts")?.addEventListener("click", function(){
+          enableCallAlerts().catch(function(){});
+        });
+        document.getElementById("btnTestAlerts")?.addEventListener("click", function(){
+          triggerCallAlert({ code: t.code || "Your ticket" }, { force: true }).catch(function(){});
+        });
+        await loadTicketStatus();
+        startStatusPolling();
+        initRealtime();
+      }catch(e){
+        console.error(e);
+        alert("Unable to load ticket info.");
+      }
+    }
+
+    boot();
+  </script>
+ </body>
+ </html>

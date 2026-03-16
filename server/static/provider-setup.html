@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QSys Provider Activation</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121a26;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+      --err: #dc2626;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(1200px 700px at 10% 0%, rgba(245, 158, 11, 0.2), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: Segoe UI, Arial, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .meta b { color: var(--muted); font-weight: 600; }
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      word-break: break-all;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f1723;
+      color: var(--text);
+      padding: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      resize: vertical;
+    }
+    .row {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #e10600;
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .msg.ok { color: var(--ok); }
+    .msg.warn { color: var(--warn); }
+    .msg.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Provider Activation Required</h1>
+    <p class="sub">This installation is locked until a provider-signed activation token is applied.</p>
+
+    <div class="meta">
+      <b>Status</b><span id="status">-</span>
+      <b>Install ID</b><span class="mono" id="installId">-</span>
+      <b>Branch Code</b><span id="branchCode">-</span>
+      <b>Public Key</b><span id="pubKey">-</span>
+    </div>
+
+    <label for="tokenInput">Activation Token</label>
+    <textarea id="tokenInput" placeholder="Paste provider activation token here"></textarea>
+
+    <div class="row">
+      <button id="btnActivate" type="button">Activate Installation</button>
+      <button id="btnRefresh" class="secondary" type="button">Refresh Info</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      status: $("status"),
+      installId: $("installId"),
+      branchCode: $("branchCode"),
+      pubKey: $("pubKey"),
+      tokenInput: $("tokenInput"),
+      msg: $("msg"),
+      btnActivate: $("btnActivate"),
+      btnRefresh: $("btnRefresh"),
+    };
+
+    function setMsg(text, cls) {
+      el.msg.className = "msg " + (cls || "");
+      el.msg.textContent = text || "";
+    }
+
+    async function loadInfo() {
+      setMsg("", "");
+      const r = await fetch("/api/provider/install-info", { cache: "no-store" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) {
+        setMsg(j.error || "Failed to load install info.", "err");
+        return;
+      }
+      el.status.textContent = j.status || "-";
+      el.installId.textContent = j.installId || "-";
+      const status = String(j.status || "").toUpperCase();
+      if (status === "ACTIVATED" || status === "EXPIRED") {
+        el.branchCode.textContent = j.branchCode || "-";
+      } else {
+        el.branchCode.textContent = "NOT ACTIVATED";
+      }
+      el.pubKey.textContent = j.activationPublicKeyLoaded ? "Loaded" : "Missing";
+      if (status === "EXPIRED") {
+        setMsg("License expired. Apply renewal token.", "warn");
+      }
+
+      if (status === "ACTIVATED") {
+        setMsg("Installation is activated. You can still apply a renewal token here.", "ok");
+      }
+    }
+
+    async function postToken(url, token) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+      const j = await r.json().catch(() => ({}));
+      return { r, j };
+    }
+
+    async function activate() {
+      const token = String(el.tokenInput.value || "").trim();
+      if (!token) {
+        setMsg("Activation token is required.", "warn");
+        return;
+      }
+      setMsg("Applying token...", "warn");
+
+      let { r, j } = await postToken("/api/provider/activate", token);
+      if ((!r.ok || !j.ok) && r.status === 409) {
+        ({ r, j } = await postToken("/api/provider/renew", token));
+      }
+      if (!r.ok || !j.ok) {
+        setMsg(j.error || "Token apply failed.", "err");
+        return;
+      }
+      setMsg("Token applied successfully. Redirecting to admin login...", "ok");
+      setTimeout(() => { window.location.href = "/admin-login"; }, 900);
+    }
+
+    el.btnRefresh.addEventListener("click", () => loadInfo().catch((e) => setMsg(String(e || "Error"), "err")));
+    el.btnActivate.addEventListener("click", () => activate().catch((e) => setMsg(String(e || "Error"), "err")));
+
+    loadInfo().catch((e) => setMsg(String(e || "Error"), "err"));
+  </script>
+</body>
+</html>

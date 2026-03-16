@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QSys Local Installation and Activation Guide</title>
+  <style>
+    :root {
+      --ink: #1e2430;
+      --muted: #5f6b7a;
+      --line: #d7dce3;
+      --panel: #f6f8fb;
+      --accent: #0f5ea8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: white;
+      line-height: 1.45;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 42px 48px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; line-height: 1.2; }
+    h1 { font-size: 28px; }
+    h2 {
+      margin-top: 28px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--line);
+      font-size: 20px;
+    }
+    h3 { margin-top: 20px; font-size: 16px; }
+    p, li { font-size: 13.5px; }
+    .lead {
+      margin: 10px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .panel {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      margin: 14px 0;
+    }
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      word-break: break-word;
+    }
+    ol, ul { margin: 8px 0 12px 22px; padding: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eef3f9;
+      font-weight: 700;
+    }
+    .note {
+      color: #7a4f00;
+      background: #fff6df;
+      border-color: #f0d99a;
+    }
+    .footer {
+      margin-top: 30px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @page {
+      margin: 18mm 14mm;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>QSys Local Installation and Activation Guide</h1>
+    <p class="lead">
+      This guide covers fresh installation, branch activation, renewal, and the local URLs used to access each QSys screen.
+    </p>
+
+    <div class="panel note">
+      <strong>Important:</strong> the branch installation must be activated before Admin and most protected API routes will work normally.
+    </div>
+
+    <h2>1. Installation Requirements</h2>
+    <ul>
+      <li>Windows 10 or Windows 11, x64</li>
+      <li>QSys Local installer package built from this repo</li>
+      <li>Write access to <span class="mono">C:\ProgramData\QSysLocal\</span></li>
+      <li>No internet required for normal queue operation after installation</li>
+    </ul>
+
+    <h3>Data and activation files</h3>
+    <ul>
+      <li>Database: <span class="mono">C:\ProgramData\QSysLocal\data\qsys.db</span></li>
+      <li>Activation public key folder: <span class="mono">C:\ProgramData\QSysLocal\activation\</span></li>
+      <li>Accepted public key files:
+        <ul>
+          <li><span class="mono">public_key.pem</span></li>
+          <li><span class="mono">public_key.json</span></li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>2. Fresh Installation Steps</h2>
+    <ol>
+      <li>Install QSys Local on the branch PC.</li>
+      <li>Launch the app.</li>
+      <li>Confirm the launcher shows that the branch is not yet activated.</li>
+      <li>Open the provider setup page on the branch PC:
+        <div class="mono">http://127.0.0.1:3000/provider-setup</div>
+      </li>
+      <li>Copy the <strong>Install ID</strong> shown there.</li>
+    </ol>
+
+    <h2>3. Activation Steps</h2>
+    <h3>On the provider machine</h3>
+    <ol>
+      <li>Generate a signing keypair once.</li>
+      <li>Keep the <span class="mono">private_key.pem</span> on the provider side only.</li>
+      <li>Issue an activation token using:
+        <ul>
+          <li>the copied Install ID</li>
+          <li>the real branch code</li>
+          <li>a license ID</li>
+          <li>validity days</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>On the branch PC</h3>
+    <ol>
+      <li>Copy the matching public key into:
+        <div class="mono">C:\ProgramData\QSysLocal\activation\public_key.pem</div>
+        <div>or</div>
+        <div class="mono">C:\ProgramData\QSysLocal\activation\public_key.json</div>
+      </li>
+      <li>Apply the issued token using either:
+        <ul>
+          <li>the provider setup page</li>
+          <li>or the activation tool’s <strong>Authorize Branch Installation</strong> function</li>
+        </ul>
+      </li>
+      <li>Confirm activation succeeds, then open Admin.</li>
+    </ol>
+
+    <div class="panel">
+      <strong>Reserved branch codes:</strong> <span class="mono">DEV</span> and <span class="mono">UNASSIGNED</span> are rejected.
+    </div>
+
+    <h2>4. Renewal Steps</h2>
+    <ol>
+      <li>Issue a new signed token for the same <strong>Install ID</strong> and the same branch code.</li>
+      <li>Apply the new token again through provider setup or the activation tool.</li>
+      <li>The system will renew the license and remain or return to <strong>ACTIVATED</strong>.</li>
+    </ol>
+
+    <h2>5. Activation Tools</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Path</th>
+          <th>Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GUI activation tool</td>
+          <td class="mono">tools\activation\dist\gui_new2\QSysActivationTool.Gui.exe</td>
+          <td>Recommended for generating keys, issuing tokens, and authorizing a branch installation.</td>
+        </tr>
+        <tr>
+          <td>Standalone activation tool</td>
+          <td class="mono">tools\activation\dist\standalone\QSysActivationTool.exe</td>
+          <td>Fallback EXE for activation tasks without needing Node.</td>
+        </tr>
+        <tr>
+          <td>Batch launcher</td>
+          <td class="mono">Activation-Tool.bat</td>
+          <td>Entry launcher for activation workflows.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6. Local Access Links</h2>
+    <p>Use <span class="mono">127.0.0.1</span> on the branch PC itself, or replace it with the branch PC’s local IP for other devices on the same LAN.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Screen</th>
+          <th>Local URL</th>
+          <th>LAN URL pattern</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Provider Setup / Activation</td>
+          <td class="mono">http://127.0.0.1:3000/provider-setup</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/provider-setup</td>
+        </tr>
+        <tr>
+          <td>Admin</td>
+          <td class="mono">http://127.0.0.1:3000/admin</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/admin</td>
+        </tr>
+        <tr>
+          <td>Admin Login</td>
+          <td class="mono">http://127.0.0.1:3000/admin-login</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/admin-login</td>
+        </tr>
+        <tr>
+          <td>Staff</td>
+          <td class="mono">http://127.0.0.1:3000/staff</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/staff</td>
+        </tr>
+        <tr>
+          <td>Staff Login</td>
+          <td class="mono">http://127.0.0.1:3000/staff-login</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/staff-login</td>
+        </tr>
+        <tr>
+          <td>Guest Queue</td>
+          <td class="mono">http://127.0.0.1:3000/guest</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/guest</td>
+        </tr>
+        <tr>
+          <td>Display</td>
+          <td class="mono">http://127.0.0.1:3000/display</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/display</td>
+        </tr>
+        <tr>
+          <td>Display Landscape</td>
+          <td class="mono">http://127.0.0.1:3000/display-landscape.html</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/display-landscape.html</td>
+        </tr>
+        <tr>
+          <td>Display Portrait</td>
+          <td class="mono">http://127.0.0.1:3000/display-portrait.html</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/display-portrait.html</td>
+        </tr>
+        <tr>
+          <td>Super Admin Login</td>
+          <td class="mono">http://127.0.0.1:3000/super-admin-login</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/super-admin-login</td>
+        </tr>
+        <tr>
+          <td>Super Admin</td>
+          <td class="mono">http://127.0.0.1:3000/super-admin</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/super-admin</td>
+        </tr>
+        <tr>
+          <td>Internal Tools</td>
+          <td class="mono">http://127.0.0.1:3000/internal-tools</td>
+          <td class="mono">http://&lt;LOCAL-IP&gt;:3000/internal-tools</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>7. Troubleshooting</h2>
+    <ul>
+      <li>If Provider Setup says the public key is missing, copy the matching public key into <span class="mono">C:\ProgramData\QSysLocal\activation\</span> and restart QSys.</li>
+      <li>If Admin/API returns activation errors, complete branch activation first.</li>
+      <li>If the app is expired, apply a renewal token through Provider Setup or the activation tool.</li>
+      <li>If the local server appears stuck, check whether port <span class="mono">3000</span> is already in use.</li>
+    </ul>
+
+    <div class="footer">
+      Generated from local project documentation in this workspace.
+    </div>
+  </div>
+</body>
+</html>

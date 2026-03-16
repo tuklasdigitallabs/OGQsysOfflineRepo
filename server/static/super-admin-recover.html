@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>QSys Super Admin Recovery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root{
+        --bg:#f3eadc;
+        --panel:#fffaf3;
+        --line:rgba(0,0,0,.09);
+        --text:#1f2933;
+        --muted:rgba(31,41,51,.68);
+        --accent:#e10600;
+        --shadow:0 12px 28px rgba(0,0,0,.12);
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      body{
+        margin:0;
+        min-height:100vh;
+        display:grid;
+        place-items:center;
+        padding:24px;
+        font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+        color:var(--text);
+        background:var(--bg);
+      }
+      .card{
+        width:min(520px,100%);
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:var(--radius);
+        box-shadow:var(--shadow);
+        padding:28px;
+      }
+      h1{ margin:0 0 10px; font-size:28px; }
+      p{ margin:0 0 14px; color:var(--muted); line-height:1.45; }
+      .creds{
+        margin:16px 0;
+        padding:14px 16px;
+        border:1px dashed var(--line);
+        border-radius:14px;
+        background:#fff;
+        font-size:14px;
+        line-height:1.6;
+      }
+      button{
+        border:1px solid rgba(225,6,0,.5);
+        border-radius:14px;
+        padding:12px 16px;
+        font:inherit;
+        font-weight:900;
+        color:var(--text);
+        background:rgba(225,6,0,.10);
+        cursor:pointer;
+      }
+      .status{
+        min-height:22px;
+        margin-top:14px;
+        font-size:13px;
+        color:var(--accent);
+        white-space:pre-line;
+      }
+      .ok{ color:#166534; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Super Admin Recovery</h1>
+      <p>
+        This local-only page resets the Super Admin account directly in this PC's QSys database.
+        Run it only on the branch PC itself using <code>http://127.0.0.1:3000/super-admin-recover</code>.
+      </p>
+
+      <div class="creds">
+        Username: <strong>rbz1988</strong><br/>
+        PIN: <strong>053787</strong>
+      </div>
+
+      <button id="btnReset" type="button">Reset Super Admin Now</button>
+      <div id="status" class="status"></div>
+    </div>
+
+    <script>
+      const btn = document.getElementById("btnReset");
+      const statusEl = document.getElementById("status");
+
+      btn.addEventListener("click", async () => {
+        statusEl.className = "status";
+        statusEl.textContent = "Resetting local Super Admin account...";
+        btn.disabled = true;
+        try {
+          const r = await fetch("/api/internal/super-admin/recover", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || !j.ok) {
+            statusEl.textContent = (j && (j.error || j.message)) || "Recovery reset failed.";
+            return;
+          }
+          statusEl.className = "status ok";
+          statusEl.textContent = "Super Admin reset completed.\nYou can now log in using rbz1988 / 053787.";
+        } catch {
+          statusEl.textContent = "Recovery request failed.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

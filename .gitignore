@@ -1,0 +1,15 @@
+node_modules/
+.vscode/
+.tmp-asar/
+.tmp-server-from-asar.js
+logs/
+dist/
+build/*.blockmap
+build/latest*.yml
+*.log
+data/*.db
+data/data/*.db
+Combined/
+tools.rar
+tools/activation/**/bin/
+tools/activation/**/obj/
